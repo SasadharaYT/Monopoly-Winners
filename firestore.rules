@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'REPLACE_WITH_ADMIN_UID';
+    }
+    match /players/{playerId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['id', 'name', 'photo', 'startingWins'])
+        && request.resource.data.id == playerId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() <= 2048
+        && (request.resource.data.photo == '' || request.resource.data.photo.matches('https://.*'))
+        && request.resource.data.startingWins is int
+        && request.resource.data.startingWins >= 0 && request.resource.data.startingWins <= 1000000;
+      allow update, delete: if false;
+    }
+    match /games/{gameId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['id', 'winnerId', 'playedAt', 'createdAt'])
+        && request.resource.data.id == gameId
+        && request.resource.data.winnerId is string
+        && exists(/databases/$(database)/documents/players/$(request.resource.data.winnerId))
+        && request.resource.data.playedAt is number
+        && request.resource.data.playedAt >= 0 && request.resource.data.playedAt <= 8640000000000000
+        && request.resource.data.createdAt is number
+        && request.resource.data.createdAt >= 0 && request.resource.data.createdAt <= 8640000000000000;
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+  }
+}

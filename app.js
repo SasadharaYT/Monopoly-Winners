@@ -1,0 +1,47 @@
+import { firebaseConfig, adminUid } from './firebase-config.js';
+import { standings, orderedGames, validatePlayer } from './model.js';
+const $ = id => document.getElementById(id);
+const KEY = 'monopoly-winners-v1';
+let players=[], games=[], user=null, cloud=null, ready=false;
+const demo=!firebaseConfig;
+const canEdit=()=>ready && (demo || user?.uid===adminUid);
+function sample(){return {players:[{id:'sasadhara',name:'Sasadhara',photo:'',startingWins:8},{id:'nimal',name:'Nimal',photo:'',startingWins:6},{id:'kavindu',name:'Kavindu',photo:'',startingWins:5},{id:'tharindu',name:'Tharindu',photo:'',startingWins:2}],games:[{id:'sample-3',winnerId:'sasadhara',playedAt:Date.parse('2026-12-30T20:00:00+05:30'),createdAt:3},{id:'sample-2',winnerId:'nimal',playedAt:Date.parse('2026-12-28T20:00:00+05:30'),createdAt:2},{id:'sample-1',winnerId:'sasadhara',playedAt:Date.parse('2026-12-26T20:00:00+05:30'),createdAt:1}]};}
+function loadDemo(){const saved=localStorage.getItem(KEY);const data=saved?JSON.parse(saved):sample();if(!Array.isArray(data.players)||!Array.isArray(data.games))throw new Error('Saved demo data could not be loaded. Use Reset demo to start again.');players=data.players;games=data.games;ready=true;render();}
+function persist(){localStorage.setItem(KEY,JSON.stringify({players,games}));}
+function el(tag,className,text){const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;}
+function avatar(p){const initials=p.name.trim().split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();const fallback=el('span','avatar',initials);if(!p.photo)return fallback;const img=el('img','avatar');img.alt=p.name;img.src=p.photo;img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});return img;}
+const dateLabel=t=>new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(t);
+function render(){
+  $('mode-label').textContent=demo?'Demo mode · saved only in this browser':canEdit()?'Connected · admin access':'Connected · public leaderboard';
+  $('reset-button').hidden=!demo;$('auth-button').hidden=demo;$('auth-button').textContent=user?'Sign out':'Admin sign in';
+  $('record-button').disabled=!canEdit();$('player-form').hidden=!canEdit();
+  const sorted=orderedGames(games);$('recent').replaceChildren();
+  sorted.slice(0,3).forEach((g,i)=>{const p=players.find(p=>p.id===g.winnerId)||{name:'Unknown player'};const card=el('article','win-card'+(!i?' latest':''));card.append(el('div','card-label',['LATEST WIN','PREVIOUS GAME','THIRD MOST RECENT'][i]),avatar(p),el('h3','',p.name),el('p','win-date',dateLabel(g.playedAt)),el('span','winner-tag','★ Winner'));$('recent').append(card);});
+  if(!sorted.length)$('recent').append(el('p','empty','Your first game night starts here. Record a win to get going.'));
+  $('leaderboard').replaceChildren();const rows=standings(players,games);rows.forEach(p=>{const row=el('div','leader-row'+(p.rank===1?' first':''));row.append(el('span','rank',String(p.rank)),avatar(p),el('span','player-name',p.name),el('span','wins',`${p.wins} ${p.wins===1?'win':'wins'}`));$('leaderboard').append(row);});
+  if(!rows.length)$('leaderboard').append(el('p','empty','Add your roommates to start the leaderboard.'));
+  const previous=players.reduce((n,p)=>n+p.startingWins,0);$('stats').textContent=`${games.length+previous} total wins · ${players.length} players${previous?` · includes ${previous} previous wins`:''}`;
+  $('history').replaceChildren();sorted.slice(0,50).forEach(g=>{const p=players.find(p=>p.id===g.winnerId);const row=el('div','history-row');row.append(el('span','',`${p?.name||'Unknown player'} won`));const meta=el('div','history-meta');const time=el('time','',new Date(g.playedAt).toLocaleString());time.dateTime=new Date(g.playedAt).toISOString();meta.append(time);if(canEdit()){const b=el('button','delete','Delete');b.setAttribute('aria-label',`Delete ${p?.name||'player'} result from ${dateLabel(g.playedAt)}`);b.onclick=()=>removeGame(g,b);meta.append(b);}row.append(meta);$('history').append(row);});if(!sorted.length)$('history').append(el('p','empty','No results recorded yet.'));if(sorted.length>50)$('history').append(el('p','muted small','Showing the latest 50 results. All results count toward the leaderboard.'));
+  $('player-list').replaceChildren();players.forEach(p=>{const row=el('div','leader-row');row.append(avatar(p),el('span','player-name',p.name),el('span','muted small',`${p.startingWins} previous wins`));$('player-list').append(row);});
+  $('winner').replaceChildren(...players.map(p=>{const o=el('option','',p.name);o.value=p.id;return o;}));
+}
+async function removeGame(g,b){if(!canEdit()||!confirm('Delete this game result? Its win will be removed from the leaderboard.'))return;b.disabled=true;try{if(cloud)await cloud.deleteGame(g.id);else{const next=games.filter(x=>x.id!==g.id);localStorage.setItem(KEY,JSON.stringify({players,games:next}));games=next;render();}}catch(e){$('status').textContent=e.message;b.disabled=false;}}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('record-button').onclick=()=>{if(!players.length){$('players-dialog').showModal();return;}const now=new Date();$('played-at').value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('win-error').textContent='';$('win-dialog').showModal();};
+$('players-button').onclick=()=>$('players-dialog').showModal();
+$('reset-button').onclick=()=>{if(confirm('Reset all local demo changes to the sample players and results?')){try{localStorage.removeItem(KEY);$('status').textContent='';loadDemo();}catch(e){$('status').textContent=e.message;}}};
+async function submit(form,errorId,action){const button=form.querySelector('[type="submit"],button.primary');button.disabled=true;$(errorId).textContent='';try{await action();}catch(e){$(errorId).textContent=e.message;}finally{button.disabled=false;}}
+$('win-form').onsubmit=e=>{e.preventDefault();submit(e.currentTarget,'win-error',async()=>{if(!canEdit())throw new Error('Admin access is required.');const playedAt=new Date($('played-at').value).getTime();const winnerId=$('winner').value;if(!Number.isFinite(playedAt)||!players.some(p=>p.id===winnerId))throw new Error('Select a player and a valid game date.');const game={id:crypto.randomUUID(),winnerId,playedAt,createdAt:Date.now()};if(cloud)await cloud.addGame(game);else{const next=[...games,game];localStorage.setItem(KEY,JSON.stringify({players,games:next}));games=next;render();}$('win-dialog').close();});};
+$('player-form').onsubmit=e=>{e.preventDefault();submit(e.currentTarget,'player-error',async()=>{if(!canEdit())throw new Error('Admin access is required.');const name=$('player-name').value.trim(),photo=$('player-photo').value.trim(),startingWins=Number($('starting-wins').value);validatePlayer(name,photo,startingWins);if(players.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw new Error('A player with that name already exists.');const player={id:crypto.randomUUID(),name,photo,startingWins};if(cloud)await cloud.addPlayer(player);else{const next=[...players,player];localStorage.setItem(KEY,JSON.stringify({players:next,games}));players=next;render();}e.target.reset();$('starting-wins').value='0';});};
+$('auth-button').onclick=async()=>{if(user){try{await cloud.signOut();}catch(e){$('status').textContent=e.message;}}else $('auth-dialog').showModal();};
+$('auth-form').onsubmit=e=>{e.preventDefault();submit(e.currentTarget,'auth-error',async()=>{await cloud.signIn($('email').value,$('password').value);$('auth-dialog').close();$('password').value='';});};
+async function start(){try{if(demo){loadDemo();return;}if(!adminUid)throw new Error('Set adminUid in firebase-config.js before connecting Firebase.');
+  const [{initializeApp},dbApi,authApi]=await Promise.all([import('https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js'),import('https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js')]);
+  const app=initializeApp(firebaseConfig),db=dbApi.getFirestore(app),auth=authApi.getAuth(app);
+  cloud={addPlayer:p=>dbApi.setDoc(dbApi.doc(db,'players',p.id),p),addGame:g=>dbApi.setDoc(dbApi.doc(db,'games',g.id),g),deleteGame:id=>dbApi.deleteDoc(dbApi.doc(db,'games',id)),signIn:(email,password)=>authApi.signInWithEmailAndPassword(auth,email,password),signOut:()=>authApi.signOut(auth)};
+  authApi.onAuthStateChanged(auth,u=>{user=u;render();});let playerReady=false,gameReady=false;
+  const fail=e=>{ready=false;$('status').textContent=`Could not load shared data: ${e.message}`;render();$('mode-label').textContent='Connection error';};
+  dbApi.onSnapshot(dbApi.collection(db,'players'),s=>{players=s.docs.map(d=>({...d.data(),id:d.id}));playerReady=true;ready=playerReady&&gameReady;render();},fail);
+  dbApi.onSnapshot(dbApi.collection(db,'games'),s=>{games=s.docs.map(d=>({...d.data(),id:d.id}));gameReady=true;ready=playerReady&&gameReady;render();},fail);
+}catch(e){$('status').textContent=e.message;$('mode-label').textContent='Setup required';$('reset-button').hidden=!demo;$('record-button').disabled=true;}}
+start();
