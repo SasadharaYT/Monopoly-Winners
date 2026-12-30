@@ -20,13 +20,13 @@ body {
 .eyebrow { color: #7460ad; }
 .mode-bar #mode-label:before { background: #22a892; }
 .win-card { overflow: hidden; border-top: 4px solid #9c85dd; background: #f6f1ff; }
-.recent-grid { padding-top: 18px; align-items: stretch; }
+.recent-grid { padding-top: 30px; align-items: stretch; }
 .recent-grid .win-card { grid-row: 1; }
 .recent-grid .win-card:nth-child(2) { grid-column: 1; }
 .recent-grid .win-card:nth-child(3) { grid-column: 3; }
 .recent-grid .win-card.latest {
   grid-column: 2;
-  transform: translateY(-14px);
+  transform: translateY(-26px);
   border: 3px dotted #e8bc55;
   background: linear-gradient(135deg, #185a45, #104534);
   color: #fff;
@@ -37,7 +37,7 @@ body {
 .recent-grid .win-card.latest .win-date { color: #d0e7dc; }
 .recent-grid .win-card.latest .avatar { box-shadow: 0 0 0 3px #e8bc55; }
 @media (max-width: 700px) {
-  .recent-grid .win-card.latest { transform: translateY(-10px); }
+  .recent-grid .win-card.latest { transform: translateY(-20px); }
 }
 .win-card:nth-child(2) { border-color: #bce5dc; border-top-color: #37a68f; background: #edf9f4; }
 .win-card:nth-child(3) { border-color: #f4d5bf; border-top-color: #e99858; background: #fff5eb; }
