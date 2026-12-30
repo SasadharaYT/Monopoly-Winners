@@ -1,0 +1,65 @@
+/* A little more game-night colour, with the same Clean Scorecard layout. */
+:root {
+  --blue: #5260dc;
+  --muted: #64718a;
+  background: #f4f3fc;
+}
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 0 0, #e5edff 0, transparent 48%),
+              radial-gradient(ellipse at 100% 30%, #fce7ed 0, transparent 45%);
+}
+.site-header {
+  background: linear-gradient(115deg, #fff 30%, #edf0ff 78%, #f6eaff);
+  border-color: #dddff6;
+  box-shadow: 0 8px 30px #6553bc09;
+}
+.dice { color: #6550cb; background: #e8e1ff; }
+.primary { background: linear-gradient(110deg, #4565dc, #7954cd); box-shadow: 0 4px 12px #6553bc25; }
+.secondary { background: #e9e7fc; color: #55449a; }
+.eyebrow { color: #7460ad; }
+.mode-bar #mode-label:before { background: #22a892; }
+.win-card { overflow: hidden; border-top: 4px solid #9c85dd; background: #f6f1ff; }
+.recent-grid { padding-top: 18px; align-items: stretch; }
+.recent-grid .win-card { grid-row: 1; }
+.recent-grid .win-card:nth-child(2) { grid-column: 1; }
+.recent-grid .win-card:nth-child(3) { grid-column: 3; }
+.recent-grid .win-card.latest {
+  grid-column: 2;
+  transform: translateY(-14px);
+  border: 3px dotted #e8bc55;
+  background: linear-gradient(135deg, #185a45, #104534);
+  color: #fff;
+  box-shadow: 0 10px 24px #144d3826;
+}
+.recent-grid .win-card.latest .card-label,
+.recent-grid .win-card.latest .winner-tag { color: #ffe098; }
+.recent-grid .win-card.latest .win-date { color: #d0e7dc; }
+.recent-grid .win-card.latest .avatar { box-shadow: 0 0 0 3px #e8bc55; }
+@media (max-width: 700px) {
+  .recent-grid .win-card.latest { transform: translateY(-10px); }
+}
+.win-card:nth-child(2) { border-color: #bce5dc; border-top-color: #37a68f; background: #edf9f4; }
+.win-card:nth-child(3) { border-color: #f4d5bf; border-top-color: #e99858; background: #fff5eb; }
+.win-card:nth-child(2) .card-label, .win-card:nth-child(2) .winner-tag { color: #287b69; }
+.win-card:nth-child(3) .card-label, .win-card:nth-child(3) .winner-tag { color: #9b582b; }
+.avatar-blue { background: #e1eaff; color: #355bb0; }
+.avatar-purple { background: #ede2ff; color: #7743ae; }
+.avatar-coral { background: #ffe5de; color: #b04c35; }
+.avatar-teal { background: #d7f1ec; color: #20786a; }
+.avatar-amber { background: #fff0c5; color: #92651a; }
+.avatar-pink { background: #fbe0ee; color: #a74478; }
+.leaderboard { border-top: 4px solid #bba0e5; }
+.leader-row.first { background: linear-gradient(100deg, #fff5d9, #fffaf0); }
+.first .rank { color: #936913; }
+.leaderboard .leader-row:nth-child(2) .rank { color: #6e56ad; }
+.leaderboard .leader-row:nth-child(3) .rank { color: #258170; }
+.wins { background: #eee8fc; color: #67499f; }
+.first .wins { background: #fae7ac; color: #805b12; }
+.leaderboard .leader-row:nth-child(2) .wins { background: #e8edff; color: #405caa; }
+.leaderboard .leader-row:nth-child(3) .wins { background: #def3eb; color: #27765b; }
+.trophy { background: #fff0bd; color: #986f13; }
+.history { border-top: 4px solid #91cfc4; }
+.history-row:nth-child(even) { background: #f7fafb; }
+.close { background: #efebfa; color: #77639e; }
+footer { color: #727d93; }

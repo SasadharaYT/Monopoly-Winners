@@ -5,11 +5,24 @@ const KEY = 'monopoly-winners-v1';
 let players=[], games=[], user=null, cloud=null, ready=false;
 const demo=!firebaseConfig;
 const canEdit=()=>ready && (demo || user?.uid===adminUid);
-function sample(){return {players:[{id:'sasadhara',name:'Sasadhara',photo:'',startingWins:8},{id:'nimal',name:'Nimal',photo:'',startingWins:6},{id:'kavindu',name:'Kavindu',photo:'',startingWins:5},{id:'tharindu',name:'Tharindu',photo:'',startingWins:2}],games:[{id:'sample-3',winnerId:'sasadhara',playedAt:Date.parse('2026-12-30T20:00:00+05:30'),createdAt:3},{id:'sample-2',winnerId:'nimal',playedAt:Date.parse('2026-12-28T20:00:00+05:30'),createdAt:2},{id:'sample-1',winnerId:'sasadhara',playedAt:Date.parse('2026-12-26T20:00:00+05:30'),createdAt:1}]};}
-function loadDemo(){const saved=localStorage.getItem(KEY);const data=saved?JSON.parse(saved):sample();if(!Array.isArray(data.players)||!Array.isArray(data.games))throw new Error('Saved demo data could not be loaded. Use Reset demo to start again.');players=data.players;games=data.games;ready=true;render();}
+const defaultNames=['Sasadhara','Sahan','Malaka','Malindu','Rusiru','Savindu'];
+function sample(){return {players:defaultNames.map(name=>({id:name.toLowerCase(),name,photo:'',startingWins:0})),games:[]};}
+function loadDemo(){
+  const saved=localStorage.getItem(KEY);let data=saved?JSON.parse(saved):sample();
+  if(!Array.isArray(data.players)||!Array.isArray(data.games))throw new Error('Saved demo data could not be loaded. Use Reset demo to start again.');
+  // Replace only the untouched original demo. Preserve any results already entered.
+  const oldWins={sasadhara:8,nimal:6,kavindu:5,tharindu:2};
+  const oldGames={'sample-3':'sasadhara','sample-2':'nimal','sample-1':'sasadhara'};
+  const untouched=data.players.length===4 && data.games.length===3
+    && data.players.every(p=>Object.hasOwn(oldWins,p.id)&&p.startingWins===oldWins[p.id]&&!p.photo)
+    && data.games.every(g=>oldGames[g.id]===g.winnerId);
+  if(untouched)data=sample();
+  else for(const p of sample().players){if(!data.players.some(existing=>existing.id===p.id||existing.name.toLowerCase()===p.name.toLowerCase()))data.players.push(p);}
+  localStorage.setItem(KEY,JSON.stringify(data));players=data.players;games=data.games;ready=true;render();
+}
 function persist(){localStorage.setItem(KEY,JSON.stringify({players,games}));}
 function el(tag,className,text){const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;}
-function avatar(p){const initials=p.name.trim().split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();const fallback=el('span','avatar',initials);if(!p.photo)return fallback;const img=el('img','avatar');img.alt=p.name;img.src=p.photo;img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});return img;}
+function avatar(p){const initials=p.name.trim().split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();const palette=['blue','purple','coral','teal','amber','pink'];const index=defaultNames.findIndex(name=>name.toLowerCase()===p.name.toLowerCase());const color=palette[index>=0?index:[...p.name].reduce((sum,c)=>sum+c.charCodeAt(0),0)%palette.length];const fallback=el('span',`avatar avatar-${color}`,initials);if(!p.photo)return fallback;const img=el('img','avatar');img.alt=p.name;img.src=p.photo;img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});return img;}
 const dateLabel=t=>new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(t);
 function render(){
   $('mode-label').textContent=demo?'Demo mode · saved only in this browser':canEdit()?'Connected · admin access':'Connected · public leaderboard';
@@ -29,7 +42,7 @@ async function removeGame(g,b){if(!canEdit()||!confirm('Delete this game result?
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('record-button').onclick=()=>{if(!players.length){$('players-dialog').showModal();return;}const now=new Date();$('played-at').value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('win-error').textContent='';$('win-dialog').showModal();};
 $('players-button').onclick=()=>$('players-dialog').showModal();
-$('reset-button').onclick=()=>{if(confirm('Reset all local demo changes to the sample players and results?')){try{localStorage.removeItem(KEY);$('status').textContent='';loadDemo();}catch(e){$('status').textContent=e.message;}}};
+$('reset-button').onclick=()=>{if(confirm('Reset local data to your six default players with zero wins? All local game results will be removed.')){try{localStorage.removeItem(KEY);$('status').textContent='';loadDemo();}catch(e){$('status').textContent=e.message;}}};
 async function submit(form,errorId,action){const button=form.querySelector('[type="submit"],button.primary');button.disabled=true;$(errorId).textContent='';try{await action();}catch(e){$(errorId).textContent=e.message;}finally{button.disabled=false;}}
 $('win-form').onsubmit=e=>{e.preventDefault();submit(e.currentTarget,'win-error',async()=>{if(!canEdit())throw new Error('Admin access is required.');const playedAt=new Date($('played-at').value).getTime();const winnerId=$('winner').value;if(!Number.isFinite(playedAt)||!players.some(p=>p.id===winnerId))throw new Error('Select a player and a valid game date.');const game={id:crypto.randomUUID(),winnerId,playedAt,createdAt:Date.now()};if(cloud)await cloud.addGame(game);else{const next=[...games,game];localStorage.setItem(KEY,JSON.stringify({players,games:next}));games=next;render();}$('win-dialog').close();});};
 $('player-form').onsubmit=e=>{e.preventDefault();submit(e.currentTarget,'player-error',async()=>{if(!canEdit())throw new Error('Admin access is required.');const name=$('player-name').value.trim(),photo=$('player-photo').value.trim(),startingWins=Number($('starting-wins').value);validatePlayer(name,photo,startingWins);if(players.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw new Error('A player with that name already exists.');const player={id:crypto.randomUUID(),name,photo,startingWins};if(cloud)await cloud.addPlayer(player);else{const next=[...players,player];localStorage.setItem(KEY,JSON.stringify({players:next,games}));players=next;render();}e.target.reset();$('starting-wins').value='0';});};

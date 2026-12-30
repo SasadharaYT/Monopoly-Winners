@@ -6,7 +6,7 @@ A responsive, static website in the Clean Scorecard design. No build step is nee
 
 Run `npm start`, then open the local address printed in the terminal. An internet connection is needed for the first run of the development server. `npm test` runs the leaderboard tests using Node's built-in test runner.
 
-The default mode includes four fictional sample players and three sample results. Demo changes are stored in this browser's local storage. They do not sync with other devices. Use Reset demo to restore the samples. Demo data is never uploaded when you connect Firebase.
+The default mode includes Sasadhara, Sahan, Malaka, Malindu, Rusiru, and Savindu, each starting at zero wins. Each player has a distinct avatar colour. Record real results to fill the last-three-games section. Demo changes are stored in this browser's local storage and do not sync with other devices. Use Reset demo to restore the six players with zero wins. The untouched old sample roster is upgraded automatically. Existing custom results are preserved and missing default players are added. Demo data is never uploaded when you connect Firebase.
 
 ## Connect shared data with Firebase
 
