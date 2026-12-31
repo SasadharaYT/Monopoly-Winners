@@ -1,5 +1,22 @@
+export function winningPlayers(game) {
+  return game.teams ? game.teams[game.winnerTeam] : [game.winnerId];
+}
+
+export function pairStandings(games) {
+  const pairs = new Map();
+  for (const game of games) {
+    if (!game.teams) continue;
+    const ids = [...winningPlayers(game)].sort();
+    const key = JSON.stringify(ids);
+    const row = pairs.get(key) ?? { ids, wins: 0 };
+    row.wins++;
+    pairs.set(key, row);
+  }
+  return [...pairs.values()].sort((a, b) => b.wins - a.wins);
+}
+
 export function standings(players, games) {
-  const rows = players.map(p => ({ ...p, wins: p.startingWins + games.filter(g => g.winnerId === p.id).length }));
+  const rows = players.map(p => ({ ...p, wins: p.startingWins + games.filter(g => winningPlayers(g).includes(p.id)).length }));
   rows.sort((a,b) => b.wins-a.wins || a.name.localeCompare(b.name));
   let rank = 0;
   return rows.map((p,i) => { if (!i || p.wins !== rows[i-1].wins) rank=i+1; return {...p, rank}; });

@@ -4,24 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2563eb">
-  <title>Monopoly Winners</title>
+  <title>Sambodi Gamers</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="colors.css">
 </head>
 <body>
   <main class="container">
     <header class="site-header">
-      <a class="brand" href="./"><span class="dice" aria-hidden="true">⚄</span><span>Monopoly<br>Winners<span class="tagline">Good games. Lasting bragging rights.</span></span></a>
+      <a class="brand" href="./"><span class="dice" aria-hidden="true">⚄</span><span>Sambodi Gamers<span class="tagline">Good games. Lasting bragging rights.</span></span></a>
       <div class="actions"><button id="players-button" class="secondary">Players</button><button id="auth-button" class="secondary" hidden>Admin sign in</button><button id="record-button" class="primary">+ Record win</button></div>
     </header>
     <div class="mode-bar"><span id="mode-label">Loading…</span><button id="reset-button" class="text-button" hidden>Reset demo</button></div>
+    <nav class="game-tabs" aria-label="Game"><button class="secondary" data-game="monopoly" aria-pressed="true">Monopoly</button><button class="secondary" data-game="omi" aria-pressed="false">Omi</button></nav>
     <p id="status" role="status" aria-live="polite"></p>
-    <section aria-labelledby="recent-title"><div class="section-heading"><div><span class="eyebrow">THE LATEST RESULTS</span><h1 id="recent-title">Last 3 games</h1></div><span class="muted">One game, one winner.</span></div><div id="recent" class="recent-grid"></div></section>
-    <section class="panel leaderboard" aria-labelledby="leaderboard-title"><div class="section-heading"><div><span class="eyebrow">HOUSE HONOURS</span><h2 id="leaderboard-title">All-time leaderboard</h2><p id="stats" class="muted"></p></div><span class="trophy" aria-hidden="true">♛</span></div><div id="leaderboard"></div></section>
+    <section aria-labelledby="recent-title"><div class="section-heading"><div><span class="eyebrow">THE LATEST RESULTS</span><h1 id="recent-title">Last 3 games</h1></div><span id="recent-caption" class="muted">Winners</span></div><div id="recent" class="recent-grid"></div></section>
+    <section class="panel leaderboard" aria-labelledby="leaderboard-title"><div class="section-heading"><div><span class="eyebrow">HOUSE HONOURS</span><h2 id="leaderboard-title">All-time leaderboard</h2><p id="stats" class="muted"></p></div><span class="trophy" aria-hidden="true">♛</span></div><div id="highlights" class="highlights" hidden><p id="best-player"></p><p id="best-pair"></p></div><div id="leaderboard"></div></section>
     <section class="panel history"><div class="section-heading"><h2>Game history</h2><span class="muted">Every recorded victory</span></div><div id="history"></div></section>
-    <footer>Since 31 December 2026. <span>&copy; 2026 Monopoly Winners. All rights reserved.</span></footer>
+    <footer>Since 31 December 2026. <span>&copy; 2026 Sambodi Gamers. All rights reserved.</span></footer>
   </main>
-  <dialog id="win-dialog"><form id="win-form"><div class="dialog-heading"><h2>Record a win</h2><button type="button" class="close" data-close aria-label="Close">×</button></div><p class="muted">Who took the board this time?</p><label for="winner">Winner</label><select id="winner" required></select><label for="played-at">Game date and time</label><input id="played-at" type="datetime-local" required><p id="win-error" class="error" role="alert"></p><button class="primary full" type="submit">Save result</button></form></dialog>
+  <dialog id="win-dialog"><form id="win-form"><div class="dialog-heading"><h2>Record a win</h2><button type="button" class="close" data-close aria-label="Close">×</button></div><p id="game-label" class="muted"></p><div class="teams"><fieldset><legend>Team 1</legend><select id="team-0" aria-label="Team 1 first player" required></select><select id="team-1" aria-label="Team 1 second player" required></select></fieldset><fieldset><legend>Team 2</legend><select id="team-2" aria-label="Team 2 first player" required></select><select id="team-3" aria-label="Team 2 second player" required></select></fieldset></div><label for="winner">Winning team</label><select id="winner" required><option value="">Choose a team</option><option value="0">Team 1</option><option value="1">Team 2</option></select><label for="played-at">Game date and time</label><input id="played-at" type="datetime-local" required><p id="win-error" class="error" role="alert"></p><button class="primary full" type="submit">Save result</button></form></dialog>
   <dialog id="players-dialog"><div class="dialog-heading"><h2>Your players</h2><button class="close" data-close aria-label="Close">×</button></div><div id="player-list"></div><form id="player-form"><h3>Add a player</h3><label for="player-name">Name</label><input id="player-name" maxlength="40" required placeholder="Player name"><label for="player-photo">Photo URL (optional)</label><input id="player-photo" type="url" placeholder="https://…"><p class="muted small">Use a public HTTPS photo URL, or leave blank for initials.</p><label for="starting-wins">Previous wins</label><input id="starting-wins" type="number" min="0" max="1000000" step="1" value="0" required><p id="player-error" class="error" role="alert"></p><button class="primary full" type="submit">Add player</button></form></dialog>
   <dialog id="auth-dialog"><form id="auth-form"><div class="dialog-heading"><h2>Admin sign in</h2><button type="button" class="close" data-close aria-label="Close">×</button></div><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><p id="auth-error" class="error" role="alert"></p><button class="primary full">Sign in</button></form></dialog>
   <script type="module" src="app.js"></script>

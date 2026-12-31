@@ -1,4 +1,4 @@
-# Monopoly Winners
+# Sambodi Gamers
 
 A responsive, static website in the Clean Scorecard design. No build step is needed.
 
@@ -26,13 +26,15 @@ Readers can view player names, photos, and game results publicly. Only the confi
 
 `games/{id}`: `id` (string), `winnerId` (player ID), `playedAt` (Unix milliseconds), `createdAt` (Unix milliseconds).
 
-Overall wins are calculated from startingWins plus the number of game records for each player. Equal totals share a rank. Latest results are ordered by game time, then creation time. There is one winner per game, and multiple games per day are supported. Game history shows the latest 50 entries. All entries count toward totals. This small-group version reads the complete collection, which is suitable for a roommate tracker.
+Overall wins are calculated from startingWins plus the number of game records for each player. Equal totals share a rank. Latest results are ordered by game time, then creation time. Monopoly and Omi share the same roster and have separate results. New matches store gameType, teams (two pairs of player IDs), and winnerTeam (0 or 1). Both winning players earn one win and the unordered pair earns one pair win. Legacy individual records and starting wins remain in Monopoly. Multiple games per day are supported. Game history shows the latest 50 entries. All entries count toward totals. This small-group version reads the complete collection, which is suitable for a roommate tracker.
 
 ## Daily use
 
-Open the site on your phone, sign in as admin, tap Record win, select the winner and game time, then Save result. Connected browsers receive updates automatically. No database dashboard or GitHub commit is needed for daily results.
+Open the site on your phone, sign in as admin, tap Record win, select four different players, the winning team, and game time, then Save result. Connected browsers receive updates automatically. No database dashboard or GitHub commit is needed for daily results.
 
 ## Publish free on GitHub Pages
+
+For an existing shared site, publish the updated Firestore rules before deploying the updated frontend.
 
 Upload the project files to your repository. In Settings → Pages, select Deploy from a branch, select your main branch and / (root), then save. Open the published URL after deployment completes. Relative asset paths work on repository Pages URLs. No backend or build command runs on GitHub Pages.
 
