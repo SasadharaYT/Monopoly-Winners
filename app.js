@@ -1,5 +1,5 @@
 import { firebaseConfig, adminUid } from './firebase-config.js';
-import { standings, orderedGames, validatePlayer, winningPlayers, pairStandings } from './model.js';
+import { standings, orderedGames, validatePlayer, winningPlayers, pairStandings } from './model.js?v=20270101-2';
 const $ = id => document.getElementById(id);
 const KEY = 'monopoly-winners-v1';
 let players=[], games=[], user=null, cloud=null, ready=false;
@@ -7,7 +7,7 @@ const demo=!firebaseConfig;
 let gameType='monopoly';
 const teamFields=Array.from({length:4},(_,i)=>$('team-'+i));
 function winnerNames(ids){return ids.map(id=>players.find(p=>p.id===id)?.name||'Unknown player').join(' & ');}
-document.querySelectorAll('[data-game]').forEach(button=>{
+document.querySelectorAll('.game-tabs button[data-game]').forEach(button=>{
   button.onclick=()=>{
     gameType=button.dataset.game;
     document.body.dataset.game=gameType;

@@ -66,3 +66,9 @@ footer { color: #727d93; }
 
 /* Keep bundled profile photos neatly cropped inside circular avatars. */
 img.avatar { object-fit: cover; object-position: center 30%; }
+
+/* Selected game colours must override the shared secondary-button palette. */
+.game-tabs button[aria-pressed="true"] { background: #1d4ed8; color: #fff; }
+body[data-game="omi"] .game-tabs button[aria-pressed="true"] { background: #7e22ce; color: #fff; }
+.teams select { color: #17223b; background-color: #fff; }
+@media (max-width: 420px) { .teams { grid-template-columns: 1fr; } }
