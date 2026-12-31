@@ -1,1 +1,1 @@
-{"name":"monopoly-winners","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test","start":"npx --yes serve ."}}
+{"name":"monopoly-winners","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test","start":"npx --yes serve ."},"dependencies":{"firebase":"^13.5.1"}}
