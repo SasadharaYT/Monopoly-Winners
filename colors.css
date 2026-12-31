@@ -63,3 +63,6 @@ body {
 .history-row:nth-child(even) { background: #f7fafb; }
 .close { background: #efebfa; color: #77639e; }
 footer { color: #727d93; }
+
+/* Keep bundled profile photos neatly cropped inside circular avatars. */
+img.avatar { object-fit: cover; object-position: center 30%; }

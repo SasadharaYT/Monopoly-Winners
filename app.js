@@ -6,6 +6,7 @@ let players=[], games=[], user=null, cloud=null, ready=false;
 const demo=!firebaseConfig;
 const canEdit=()=>ready && (demo || user?.uid===adminUid);
 const defaultNames=['Sasadhara','Sahan','Malaka','Malindu','Rusiru','Savindu'];
+const profilePhotos={sasadhara:'images/Sasadhara.jpg',sahan:'images/Sahan.jpg',malaka:'images/Malaka.jpg',malindu:'images/malindu.jpg',rusiru:'images/rusiru.jpg',savindu:'images/savindu.jpg'};
 function sample(){return {players:defaultNames.map(name=>({id:name.toLowerCase(),name,photo:'',startingWins:0})),games:[]};}
 function loadDemo(){
   const saved=localStorage.getItem(KEY);let data=saved?JSON.parse(saved):sample();
@@ -22,7 +23,7 @@ function loadDemo(){
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify({players,games}));}
 function el(tag,className,text){const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;}
-function avatar(p){const initials=p.name.trim().split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();const palette=['blue','purple','coral','teal','amber','pink'];const index=defaultNames.findIndex(name=>name.toLowerCase()===p.name.toLowerCase());const color=palette[index>=0?index:[...p.name].reduce((sum,c)=>sum+c.charCodeAt(0),0)%palette.length];const fallback=el('span',`avatar avatar-${color}`,initials);if(!p.photo)return fallback;const img=el('img','avatar');img.alt=p.name;img.src=p.photo;img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});return img;}
+function avatar(p){const initials=p.name.trim().split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();const palette=['blue','purple','coral','teal','amber','pink'];const index=defaultNames.findIndex(name=>name.toLowerCase()===p.name.toLowerCase());const color=palette[index>=0?index:[...p.name].reduce((sum,c)=>sum+c.charCodeAt(0),0)%palette.length];const fallback=el('span',`avatar avatar-${color}`,initials);const photo=p.photo||profilePhotos[p.name.trim().toLowerCase()];if(!photo)return fallback;const img=el('img','avatar');img.alt=p.name;img.src=photo;img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});return img;}
 const dateLabel=t=>new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(t);
 function render(){
   $('mode-label').textContent=demo?'Demo mode · saved only in this browser':canEdit()?'Connected · admin access':'Connected · public leaderboard';
